@@ -1,0 +1,31 @@
+{
+  "title": "Contoh Video Motivasi",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "credit": "",
+  "music": "",
+  "scenes": [
+    {
+      "text": "Mulai dari yang kecil",
+      "seconds": 3,
+      "bg": ["#0f172a", "#1e3a8a"]
+    },
+    {
+      "text": "Konsisten itu lebih kuat dari motivasi sesaat",
+      "seconds": 4,
+      "bg": ["#3b0764", "#be185d"]
+    },
+    {
+      "text": "Satu langkah hari ini, lebih baik dari seribu rencana",
+      "seconds": 4,
+      "bg": ["#052e16", "#15803d"]
+    },
+    {
+      "text": "Ayo mulai sekarang!",
+      "seconds": 3,
+      "bg": ["#431407", "#ea580c"],
+      "size": 110
+    }
+  ]
+}
