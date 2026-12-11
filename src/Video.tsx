@@ -4,6 +4,7 @@ import {
   Audio,
   Img,
   OffthreadVideo,
+  Sequence,
   Series,
   interpolate,
   spring,
@@ -19,8 +20,25 @@ export type SceneData = {
   bg?: string[];
   video?: string;
   image?: string;
+  sfx?: string;
   size?: number;
 };
+
+type SoundData = {
+  file: string;
+  at: number;
+  volume?: number;
+};
+
+type Config = {
+  credit?: string;
+  music?: string;
+  voiceover?: string;
+  sounds?: SoundData[];
+  scenes: SceneData[];
+};
+
+const config = data as unknown as Config;
 
 const SceneView: React.FC<{scene: SceneData}> = ({scene}) => {
   const frame = useCurrentFrame();
@@ -68,11 +86,13 @@ const SceneView: React.FC<{scene: SceneData}> = ({scene}) => {
         <AbsoluteFill style={{backgroundColor: 'rgba(0,0,0,0.45)'}} />
       ) : null}
 
+      {scene.sfx ? <Audio src={staticFile(scene.sfx)} volume={0.8} /> : null}
+
       <AbsoluteFill
         style={{
           justifyContent: 'center',
           alignItems: 'center',
-          padding: 80,
+          padding: '250px 120px 400px 80px',
         }}
       >
         <div
@@ -118,12 +138,11 @@ const SceneView: React.FC<{scene: SceneData}> = ({scene}) => {
 export const Video: React.FC = () => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
-  const scenes = data.scenes as SceneData[];
 
   return (
     <AbsoluteFill style={{backgroundColor: 'black'}}>
       <Series>
-        {scenes.map((scene, i) => (
+        {config.scenes.map((scene, i) => (
           <Series.Sequence
             key={i}
             durationInFrames={Math.max(1, Math.round(scene.seconds * fps))}
@@ -132,6 +151,12 @@ export const Video: React.FC = () => {
           </Series.Sequence>
         ))}
       </Series>
+
+      {(config.sounds ?? []).map((s, i) => (
+        <Sequence key={i} from={Math.round(s.at * fps)} layout="none">
+          <Audio src={staticFile(s.file)} volume={s.volume ?? 0.8} />
+        </Sequence>
+      ))}
 
       <div
         style={{
@@ -144,11 +169,11 @@ export const Video: React.FC = () => {
         }}
       />
 
-      {data.credit ? (
+      {config.credit ? (
         <div
           style={{
             position: 'absolute',
-            bottom: 90,
+            bottom: 420,
             width: '100%',
             textAlign: 'center',
             fontFamily: 'Arial, Helvetica, sans-serif',
@@ -156,11 +181,17 @@ export const Video: React.FC = () => {
             color: 'rgba(255,255,255,0.8)',
           }}
         >
-          {data.credit}
+          {config.credit}
         </div>
       ) : null}
 
-      {data.music ? <Audio src={staticFile(data.music)} volume={0.4} /> : null}
+      {config.music ? (
+        <Audio src={staticFile(config.music)} volume={0.4} />
+      ) : null}
+
+      {config.voiceover ? (
+        <Audio src={staticFile(config.voiceover)} volume={1} />
+      ) : null}
     </AbsoluteFill>
   );
 };
