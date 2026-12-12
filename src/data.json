@@ -1,31 +1,65 @@
 {
-  "title": "Contoh Video Motivasi",
+  "title": "Dari Benang Menjadi Kain",
   "fps": 30,
   "width": 1080,
   "height": 1920,
   "credit": "",
   "music": "",
+  "voiceover": "narasi.wav",
   "scenes": [
     {
-      "text": "Mulai dari yang kecil",
-      "seconds": 3,
-      "bg": ["#0f172a", "#1e3a8a"]
+      "kind": "intro",
+      "text": "DARI BENANG MENJADI KAIN",
+      "seconds": 5,
+      "bg": "#FFF4E0",
+      "size": 92,
+      "captions": ["Pernah kepikiran, gimana benang biasa bisa jadi selembar kain?"]
     },
     {
-      "text": "Konsisten itu lebih kuat dari motivasi sesaat",
-      "seconds": 4,
-      "bg": ["#3b0764", "#be185d"]
+      "kind": "spin",
+      "text": "1. PEMINTALAN BENANG",
+      "seconds": 5,
+      "bg": "#E8F7F5",
+      "size": 84,
+      "captions": ["Pertama, serat kapas dipintal menjadi benang yang panjang dan kuat."]
     },
     {
-      "text": "Satu langkah hari ini, lebih baik dari seribu rencana",
-      "seconds": 4,
-      "bg": ["#052e16", "#15803d"]
+      "kind": "prep",
+      "text": "2. PERSIAPAN BENANG",
+      "seconds": 4.5,
+      "bg": "#FDEFF2",
+      "size": 84,
+      "captions": ["Lalu, benang disusun sejajar dan dirapikan, siap untuk ditenun."]
     },
     {
-      "text": "Ayo mulai sekarang!",
-      "seconds": 3,
-      "bg": ["#431407", "#ea580c"],
-      "size": 110
+      "kind": "weave",
+      "text": "3. PROSES PENENUNAN",
+      "seconds": 8.5,
+      "bg": "#EEF1FF",
+      "size": 84,
+      "captions": [
+        "Inilah proses utamanya!",
+        "Benang lungsin dan benang pakan saling menyilang,",
+        "hingga terbentuk kain.",
+        "Lungsin memanjang, pakan melintang."
+      ]
+    },
+    {
+      "kind": "finish",
+      "text": "4. FINISHING",
+      "seconds": 4.5,
+      "bg": "#F3EBFF",
+      "size": 84,
+      "captions": ["Terakhir, kain dicuci, diwarnai, dan disempurnakan, supaya siap dipakai."]
+    },
+    {
+      "kind": "outro",
+      "text": "BENANG SEDERHANA, KAIN YANG BERGUNA!",
+      "seconds": 6.5,
+      "bg": "#FFF4E0",
+      "size": 76,
+      "captions": ["Dari benang sederhana, jadi pakaian yang kita pakai tiap hari!"],
+      "cta": "Follow untuk fakta seru lainnya!"
     }
   ]
 }
