@@ -110,11 +110,11 @@
     {"file": "sparkle.mp3", "at": 26.2, "len": 1.2, "vol": 0.14, "fout": 0.5},
 
     {"file": "whoosh.mp3", "at": 27.1, "len": 1, "vol": 0.15},
-    {"file": "soft-pop.mp3", "at": 27.6, "len": 0.5, "vol": 0.15},
-    {"file": "soft-pop.mp3", "at": 28.25, "len": 0.5, "vol": 0.15},
-    {"file": "soft-pop.mp3", "at": 29.05, "len": 0.5, "vol": 0.15},
-    {"file": "soft-pop.mp3", "at": 29.45, "len": 0.5, "vol": 0.15},
-    {"file": "sparkle.mp3", "at": 30.85, "len": 1.2, "vol": 0.12, "fout": 0.5},
+    {"file": "soft-pop.mp3", "at": 27.55, "len": 0.5, "vol": 0.15},
+    {"file": "soft-pop.mp3", "at": 27.97, "len": 0.5, "vol": 0.15},
+    {"file": "soft-pop.mp3", "at": 28.63, "len": 0.5, "vol": 0.15},
+    {"file": "soft-pop.mp3", "at": 28.97, "len": 0.5, "vol": 0.15},
+    {"file": "sparkle.mp3", "at": 30.17, "len": 1.2, "vol": 0.12, "fout": 0.5},
     {"file": "notification.mp3", "at": 32.3, "len": 1.5, "vol": 0.15, "fout": 0.5}
   ]
 }
