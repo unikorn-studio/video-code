@@ -1,5 +1,5 @@
 import React from "react";
-import {C, clamp, easeOut, pop, Spool} from "./shared";
+import {C, clamp, easeOut, pop, pulse, Spool} from "./shared";
 
 type P = {frame: number};
 
@@ -10,11 +10,13 @@ export const Scene1: React.FC<P> = ({frame}) => {
     {x: 130, y: 430, c: C.yellow, fx: -300, fy: 100, bend: -100},
     {x: 750, y: 430, c: C.purple, fx: 300, fy: 100, bend: -100},
   ];
+  const away = easeOut(clamp(frame, 8, 36)) - easeOut(clamp(frame, 44, 76));
+  const bounce = 1 + (pulse(frame, 76, 16) - 1) * 0.3;
   return (
     <svg width={880} height={560} viewBox="0 0 880 560">
       {spools.map((s, i) => {
-        const t = easeOut(clamp(frame, i * 4, i * 4 + 24));
-        const th = clamp(frame, 30 + i * 5, 60 + i * 5);
+        const t = easeOut(clamp(frame, 78 + i * 4, 102 + i * 4));
+        const th = clamp(frame, 96 + i * 5, 126 + i * 5);
         const cx = (s.x + 440) / 2;
         const cy = (s.y + 280) / 2 + s.bend;
         return (
@@ -40,26 +42,38 @@ export const Scene1: React.FC<P> = ({frame}) => {
           </g>
         );
       })}
-      {Array.from({length: 25}, (_, n) => {
-        const r = Math.floor(n / 5);
-        const c = n % 5;
-        const s = pop(frame, 70 + (r + c) * 3);
-        return (
-          <g
-            key={n}
-            transform={`translate(${368 + c * 36} ${208 + r * 36}) scale(${s})`}
-          >
-            <rect
-              x={-17}
-              y={-17}
-              width={34}
-              height={34}
-              rx={5}
-              fill={(r + c) % 2 === 0 ? C.blue : C.coral}
-            />
-          </g>
-        );
-      })}
+      <g transform={`translate(440 280) scale(${bounce}) translate(-440 -280)`}>
+        {Array.from({length: 25}, (_, n) => {
+          const r = Math.floor(n / 5);
+          const c = n % 5;
+          const gx = (c - 2) * 48;
+          const gy = (r - 2) * 48;
+          const a = n * 2.399;
+          const sx = Math.cos(a) * (300 + (n % 5) * 20);
+          const sy = Math.sin(a) * (200 + (n % 3) * 25);
+          const x = 440 + gx + (sx - gx) * away;
+          const y = 280 + gy + (sy - gy) * away;
+          const rot = away * ((a * 57.3) % 180);
+          const appear = pop(frame, n * 0.5, 10);
+          const sxs = (1 + away * 2.4) * appear;
+          const sys = (1 - away * 0.72) * appear;
+          return (
+            <g
+              key={n}
+              transform={`translate(${x} ${y}) rotate(${rot}) scale(${sxs} ${sys})`}
+            >
+              <rect
+                x={-22}
+                y={-22}
+                width={44}
+                height={44}
+                rx={6}
+                fill={(r + c) % 2 === 0 ? C.blue : C.coral}
+              />
+            </g>
+          );
+        })}
+      </g>
     </svg>
   );
 };
@@ -80,6 +94,8 @@ export const Scene2: React.FC<P> = ({frame}) => {
   ];
   const th = clamp(frame, 45, 115);
   const sc = clamp(frame, 60, 150, 0.7, 1.25);
+  const fiberOp = clamp(frame, 0, 10) * (1 - clamp(frame, 60, 76));
+  const threadPath = "M 485 280 Q 590 190 700 300";
   return (
     <svg width={880} height={560} viewBox="0 0 880 560">
       <rect x={300} y={385} width={190} height={40} rx={12} fill={C.dark} />
@@ -121,8 +137,28 @@ export const Scene2: React.FC<P> = ({frame}) => {
           ))}
         </g>
       ))}
+      {Array.from({length: 12}, (_, j) => {
+        const c = clusters[j % 3];
+        const t = ((frame + j * 7) % 40) / 40;
+        const x = c.x + (300 - c.x) * t;
+        const y = c.y + (280 - c.y) * t;
+        return (
+          <line
+            key={j}
+            x1={x - 12}
+            y1={y}
+            x2={x + 12}
+            y2={y}
+            stroke="#B8C4D6"
+            strokeWidth={5}
+            strokeLinecap="round"
+            opacity={fiberOp * Math.sin(t * Math.PI)}
+            transform={`rotate(${j * 30} ${x} ${y})`}
+          />
+        );
+      })}
       <path
-        d="M 485 280 Q 590 190 700 300"
+        d={threadPath}
         stroke={C.teal}
         strokeWidth={8}
         fill="none"
@@ -131,6 +167,17 @@ export const Scene2: React.FC<P> = ({frame}) => {
         strokeDasharray={1}
         strokeDashoffset={1 - th}
       />
+      {th >= 1 ? (
+        <path
+          d={threadPath}
+          stroke="#FFFFFF"
+          strokeOpacity={0.6}
+          strokeWidth={4}
+          fill="none"
+          strokeDasharray="8 16"
+          strokeDashoffset={-frame * 2}
+        />
+      ) : null}
       <Spool x={700} y={300} color={C.teal} frame={frame} id="s2" scale={sc} />
     </svg>
   );
@@ -150,7 +197,7 @@ export const Scene3: React.FC<P> = ({frame}) => {
           color={cols[k]}
           frame={frame}
           id={`s3-${k}`}
-          scale={0.5}
+          scale={0.5 * pop(frame, k * 4)}
         />
       ))}
       {xs.map((x, j) => {
