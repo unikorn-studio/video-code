@@ -24,16 +24,39 @@ export const Scene4: React.FC<P> = ({frame}) => {
       const order = dir === 1 ? c : COLS - 1 - c;
       const visible = row < r || (row === r && order < within * COLS);
       if (!visible) continue;
-      cells.push(
+      const x0 = X0 + c * CW;
+      const y0 = BOT - (row + 1) * CH;
+      const cx = x0 + CW / 2;
+      const cy = y0 + CH / 2;
+      const warpTop = (row + c) % 2 === 0;
+      const weft = (
         <rect
-          key={`${row}-${c}`}
-          x={X0 + c * CW + 4}
-          y={BOT - (row + 1) * CH + 2}
-          width={CW - 8}
-          height={CH - 4}
-          rx={6}
-          fill={(row + c) % 2 === 0 ? C.blue : C.coral}
+          key="w"
+          x={x0}
+          y={cy - 9}
+          width={CW}
+          height={18}
+          rx={9}
+          fill={C.coral}
+          stroke="#FFFFFF"
+          strokeWidth={2}
         />
+      );
+      const warp = (
+        <rect
+          key="v"
+          x={cx - 7}
+          y={y0}
+          width={14}
+          height={CH}
+          rx={7}
+          fill={C.blue}
+          stroke="#FFFFFF"
+          strokeWidth={2}
+        />
+      );
+      cells.push(
+        <g key={`${row}-${c}`}>{warpTop ? [weft, warp] : [warp, weft]}</g>
       );
     }
   }
@@ -45,6 +68,9 @@ export const Scene4: React.FC<P> = ({frame}) => {
   const sy = BOT - (r + 1) * CH;
   const combY = BOT - done * CH - 14;
   const moving = within > 0 && within < 1;
+  const warpGlow = frame >= 205 && frame < 225;
+  const va = clamp(frame, 205, 212) * (1 - clamp(frame, 224, 236));
+  const ha = clamp(frame, 232, 240);
   return (
     <svg width={880} height={560} viewBox="0 0 880 560">
       <defs>
@@ -56,18 +82,20 @@ export const Scene4: React.FC<P> = ({frame}) => {
           </feMerge>
         </filter>
       </defs>
-      {Array.from({length: COLS}, (_, c) => (
-        <line
-          key={c}
-          x1={X0 + CW / 2 + c * CW}
-          y1={44}
-          x2={X0 + CW / 2 + c * CW}
-          y2={BOT + 15}
-          stroke={C.blue}
-          strokeWidth={8}
-          strokeLinecap="round"
-        />
-      ))}
+      <g filter={warpGlow ? "url(#glow4)" : undefined}>
+        {Array.from({length: COLS}, (_, c) => (
+          <line
+            key={c}
+            x1={X0 + CW / 2 + c * CW}
+            y1={44}
+            x2={X0 + CW / 2 + c * CW}
+            y2={BOT + 15}
+            stroke={C.blue}
+            strokeWidth={14}
+            strokeLinecap="round"
+          />
+        ))}
+      </g>
       {Array.from({length: COLS}, (_, c) => (
         <circle
           key={c}
@@ -115,6 +143,26 @@ export const Scene4: React.FC<P> = ({frame}) => {
           filter="url(#glow4)"
         />
       ) : null}
+      <g opacity={va}>
+        <path
+          d="M 845 80 L 845 450 M 830 98 L 845 78 L 860 98 M 830 432 L 845 452 L 860 432"
+          stroke={C.blue}
+          strokeWidth={10}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+      <g opacity={ha}>
+        <path
+          d="M 90 512 L 790 512 M 108 498 L 88 512 L 108 526 M 772 498 L 792 512 L 772 526"
+          stroke={C.coral}
+          strokeWidth={10}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
       <g
         opacity={clamp(frame, 66, 80)}
         transform={`translate(440 30) scale(${pulse(frame, 205)})`}
@@ -128,7 +176,7 @@ export const Scene4: React.FC<P> = ({frame}) => {
       </g>
       <g
         opacity={clamp(frame, 100, 114)}
-        transform={`translate(440 542) scale(${pulse(frame, 232)})`}
+        transform={`translate(440 548) scale(${pulse(frame, 232)})`}
         fontFamily={FONT}
         fontWeight={900}
         fontSize={34}
@@ -148,15 +196,19 @@ export const Scene5: React.FC<P> = ({frame}) => {
     ["#CBD5E1", "#7DD3FC", "#C084FC", "#FF6B6B"]
   );
   const active = frame < 45 ? 0 : frame < 90 ? 1 : 2;
-  const labels = ["CUCI", "WARNAI", "SELESAI"];
+  const labels = ["CUCI", "WARNAI", "SEMPURNA"];
   const off = (frame * 3) % 60;
   const bubbleOpacity = 1 - clamp(frame, 50, 70);
   const sweepX = -250 + 1300 * clamp(frame, 98, 130);
+  const bob = clamp(frame, 100, 108) * 7 * Math.sin(frame / 3);
   const sparkles = [
     {x: 120, y: 150},
     {x: 440, y: 130},
     {x: 770, y: 160},
     {x: 840, y: 390},
+    {x: 60, y: 400},
+    {x: 300, y: 110},
+    {x: 600, y: 120},
   ];
   return (
     <svg width={880} height={560} viewBox="0 0 880 560">
@@ -170,31 +222,33 @@ export const Scene5: React.FC<P> = ({frame}) => {
       <clipPath id="band5">
         <rect x={40} y={200} width={800} height={150} rx={20} />
       </clipPath>
-      <rect x={40} y={200} width={800} height={150} rx={20} fill={color} />
-      <g clipPath="url(#band5)">
-        {Array.from({length: 18}, (_, i) => (
-          <line
-            key={i}
-            x1={-100 + i * 60 - off}
-            y1={360}
-            x2={-40 + i * 60 - off}
-            y2={190}
-            stroke="#FFFFFF"
-            strokeOpacity={0.35}
-            strokeWidth={14}
-          />
+      <g transform={`translate(0 ${bob})`}>
+        <rect x={40} y={200} width={800} height={150} rx={20} fill={color} />
+        <g clipPath="url(#band5)">
+          {Array.from({length: 18}, (_, i) => (
+            <line
+              key={i}
+              x1={-100 + i * 60 - off}
+              y1={360}
+              x2={-40 + i * 60 - off}
+              y2={190}
+              stroke="#FFFFFF"
+              strokeOpacity={0.35}
+              strokeWidth={14}
+            />
+          ))}
+          <g transform={`translate(${sweepX} 0) skewX(-20)`}>
+            <rect x={0} y={190} width={160} height={180} fill="url(#sweep5)" />
+          </g>
+        </g>
+        {[250, 630].map((cx, i) => (
+          <g key={i} transform={`translate(${cx} 275) rotate(${frame * 6})`}>
+            <circle r={58} fill={C.dark} />
+            <line x1={0} y1={-44} x2={0} y2={44} stroke="#FFFFFF" strokeWidth={8} strokeLinecap="round" />
+            <line x1={-44} y1={0} x2={44} y2={0} stroke="#FFFFFF" strokeWidth={8} strokeLinecap="round" />
+          </g>
         ))}
-        <g transform={`translate(${sweepX} 0) skewX(-20)`}>
-          <rect x={0} y={190} width={160} height={180} fill="url(#sweep5)" />
-        </g>
       </g>
-      {[250, 630].map((cx, i) => (
-        <g key={i} transform={`translate(${cx} 275) rotate(${frame * 6})`}>
-          <circle r={58} fill={C.dark} />
-          <line x1={0} y1={-44} x2={0} y2={44} stroke="#FFFFFF" strokeWidth={8} strokeLinecap="round" />
-          <line x1={-44} y1={0} x2={44} y2={0} stroke="#FFFFFF" strokeWidth={8} strokeLinecap="round" />
-        </g>
-      ))}
       {Array.from({length: 8}, (_, i) => (
         <circle
           key={i}
@@ -223,9 +277,9 @@ export const Scene5: React.FC<P> = ({frame}) => {
         return (
           <g key={i} transform={`translate(${cx} 462) scale(${ps})`}>
             <rect
-              x={-100}
+              x={-110}
               y={-32}
-              width={200}
+              width={220}
               height={64}
               rx={32}
               fill={active === i ? C.dark : "#FFFFFF"}
@@ -238,7 +292,7 @@ export const Scene5: React.FC<P> = ({frame}) => {
               textAnchor="middle"
               fontFamily={FONT}
               fontWeight={900}
-              fontSize={32}
+              fontSize={30}
               fill={active === i ? "#FFFFFF" : C.dark}
             >
               {t}
@@ -284,16 +338,18 @@ const Arrow: React.FC<{x: number; y: number; o: number; frame: number}> = ({
 
 export const Scene6: React.FC<P> = ({frame}) => {
   const sSpool = pop(frame, 0);
-  const sCloth = pop(frame, 22);
-  const sTee = pop(frame, 46);
-  const sShirt = pop(frame, 58);
-  const a1 = clamp(frame, 14, 24);
-  const a2 = clamp(frame, 36, 46);
-  const b = 1 + 0.03 * Math.sin(frame / 5) * clamp(frame, 70, 80);
+  const sCloth = pop(frame, 14);
+  const sTee = pop(frame, 34);
+  const sShirt = pop(frame, 44);
+  const a1 = clamp(frame, 8, 16);
+  const a2 = clamp(frame, 26, 34);
+  const b = 1 + 0.03 * Math.sin(frame / 5) * clamp(frame, 56, 66);
+  const cf = clamp(frame, 144, 192);
   const bursts = [
-    {s: 46, x: 520},
-    {s: 58, x: 765},
+    {s: 34, x: 520},
+    {s: 44, x: 765},
   ];
+  const confettiColors = [C.coral, C.yellow, C.teal, C.blue, C.purple];
   return (
     <svg width={880} height={560} viewBox="0 0 880 560">
       <g transform={`translate(440 300) scale(${b}) translate(-440 -300)`}>
@@ -343,13 +399,34 @@ export const Scene6: React.FC<P> = ({frame}) => {
           />
         ) : null;
       })}
-      {frame > 100 ? (
+      {frame > 80 ? (
         <>
-          <Star x={90} y={170} s={pop(frame, 100)} rot={frame * 3} />
-          <Star x={430} y={150} s={pop(frame, 106)} rot={-frame * 3} />
-          <Star x={850} y={160} s={pop(frame, 112)} rot={frame * 3} />
+          <Star x={90} y={170} s={pop(frame, 80)} rot={frame * 3} />
+          <Star x={430} y={150} s={pop(frame, 86)} rot={-frame * 3} />
+          <Star x={850} y={160} s={pop(frame, 92)} rot={frame * 3} />
         </>
       ) : null}
+      {frame >= 144
+        ? Array.from({length: 16}, (_, j) => {
+            const a = j * 0.39;
+            const sp = 0.6 + (j % 4) * 0.2;
+            const x = 440 + Math.cos(a) * cf * 300 * sp;
+            const y = 300 + Math.sin(a) * cf * 220 * sp + 260 * cf * cf;
+            return (
+              <rect
+                key={j}
+                x={-8}
+                y={-8}
+                width={16}
+                height={16}
+                rx={4}
+                fill={confettiColors[j % 5]}
+                opacity={1 - cf * 0.6}
+                transform={`translate(${x} ${y}) rotate(${cf * 360 + j * 20})`}
+              />
+            );
+          })
+        : null}
     </svg>
   );
 };
