@@ -8,7 +8,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import data from "./data.json";
-import {C, FONT} from "./shared";
+import {C, FONT, pop} from "./shared";
 import {
   BgShapes,
   KineticTitle,
@@ -73,7 +73,19 @@ const Captions: React.FC<{
   const tail = Math.round(cta ? fps * 1.7 : fps * 0.3);
   const span = Math.max(1, dur - tail - begin);
   if (cta && frame >= dur - tail) {
-    return <div style={{...box, background: C.coral, color: "#FFFFFF"}}>{cta}</div>;
+    const s = pop(frame, dur - tail, 10) * (1 + 0.03 * Math.sin(frame / 4));
+    return (
+      <div
+        style={{
+          ...box,
+          background: C.coral,
+          color: "#FFFFFF",
+          transform: `scale(${s})`,
+        }}
+      >
+        {cta}
+      </div>
+    );
   }
   if (frame < begin || chunks.length === 0) return null;
   const t = Math.min(0.9999, (frame - begin) / span);
