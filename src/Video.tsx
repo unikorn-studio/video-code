@@ -8,7 +8,15 @@ import {
   useVideoConfig,
 } from "remotion";
 import data from "./data.json";
-import {C, FONT, clamp, pop} from "./shared";
+import {C, FONT} from "./shared";
+import {
+  BgShapes,
+  KineticTitle,
+  SfxLayer,
+  SfxData,
+  camFor,
+  enterStyle,
+} from "./Fx";
 import {Scene1, Scene2, Scene3} from "./ScenesA";
 import {Scene4, Scene5, Scene6} from "./ScenesB";
 
@@ -20,6 +28,10 @@ type SceneData = {
   size?: number;
   captions?: string[];
   cta?: string;
+  hl?: string[];
+  cam?: string;
+  enter?: string;
+  labelAt?: number;
 };
 
 const KINDS: Record<string, React.FC<{frame: number}>> = {
@@ -30,6 +42,8 @@ const KINDS: Record<string, React.FC<{frame: number}>> = {
   finish: Scene5,
   outro: Scene6,
 };
+
+const T = 12;
 
 const box: React.CSSProperties = {
   position: "absolute",
@@ -86,9 +100,11 @@ const Captions: React.FC<{
         <React.Fragment key={i}>
           <span
             style={{
+              display: "inline-block",
               background: i === active ? C.yellow : "transparent",
               borderRadius: 14,
               padding: "0 8px",
+              transform: i === active ? "scale(1.08)" : "scale(1)",
             }}
           >
             {w}
@@ -99,58 +115,51 @@ const Captions: React.FC<{
   );
 };
 
-const SceneView: React.FC<{scene: SceneData; fps: number; dur: number}> = ({
-  scene,
-  fps,
-  dur,
-}) => {
-  const frame = useCurrentFrame();
+const SceneView: React.FC<{
+  scene: SceneData;
+  fps: number;
+  dur: number;
+  lead: number;
+}> = ({scene, fps, dur, lead}) => {
+  const raw = useCurrentFrame();
+  const frame = Math.max(0, raw - lead);
   const Comp = KINDS[scene.kind] ?? Scene1;
-  const zoom = 1 + 0.05 * (frame / dur);
-  const fade = clamp(frame, 0, 8);
-  const labelScale = pop(frame, 2, 16);
+  const cam = camFor(scene.cam ?? "zoomIn", Math.min(1, frame / dur));
   return (
-    <AbsoluteFill style={{backgroundColor: scene.bg}}>
-      <div style={{position: "absolute", left: 0, top: 0, right: 0, bottom: 0, opacity: fade}}>
-        <div
-          style={{
-            position: "absolute",
-            left: 60,
-            top: 260,
-            width: 880,
-            textAlign: "center",
-            fontFamily: FONT,
-            fontWeight: 900,
-            color: C.dark,
-            fontSize: scene.size ?? 84,
-            lineHeight: 1.15,
-            transform: `scale(${labelScale})`,
-            transformOrigin: "center top",
-          }}
-        >
-          {scene.text}
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: 60,
-            top: 590,
-            width: 880,
-            height: 560,
-            transform: `scale(${zoom})`,
-            transformOrigin: "center",
-          }}
-        >
-          <Comp frame={frame} />
-        </div>
-        <Captions
-          chunks={scene.captions ?? []}
-          frame={frame}
-          dur={dur}
-          fps={fps}
-          cta={scene.cta}
-        />
+    <AbsoluteFill
+      style={{
+        backgroundColor: scene.bg,
+        ...enterStyle(scene.enter ?? "", raw, lead),
+      }}
+    >
+      <BgShapes frame={frame} x={cam.x} y={cam.y} />
+      <KineticTitle
+        text={scene.text}
+        frame={frame}
+        start={scene.labelAt ?? 2}
+        size={scene.size ?? 84}
+        hl={scene.hl ?? []}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 60,
+          top: 590,
+          width: 880,
+          height: 560,
+          transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`,
+          transformOrigin: `${cam.ox}% ${cam.oy}%`,
+        }}
+      >
+        <Comp frame={frame} />
       </div>
+      <Captions
+        chunks={scene.captions ?? []}
+        frame={frame}
+        dur={dur}
+        fps={fps}
+        cta={scene.cta}
+      />
     </AbsoluteFill>
   );
 };
@@ -158,14 +167,16 @@ const SceneView: React.FC<{scene: SceneData; fps: number; dur: number}> = ({
 export const Video: React.FC = () => {
   const {fps} = useVideoConfig();
   const scenes = data.scenes as unknown as SceneData[];
+  const sfx = (data as unknown as {sfx?: SfxData[]}).sfx ?? [];
   let from = 0;
   return (
     <AbsoluteFill style={{backgroundColor: C.cream}}>
       {scenes.map((s, i) => {
         const dur = Math.round(s.seconds * fps);
+        const lead = i > 0 && s.enter ? T : 0;
         const el = (
-          <Sequence key={i} from={from} durationInFrames={dur}>
-            <SceneView scene={s} fps={fps} dur={dur} />
+          <Sequence key={i} from={from - lead} durationInFrames={dur + lead}>
+            <SceneView scene={s} fps={fps} dur={dur} lead={lead} />
           </Sequence>
         );
         from += dur;
@@ -179,6 +190,7 @@ export const Video: React.FC = () => {
       {data.music ? (
         <Audio src={staticFile(data.music)} volume={0.15} loop />
       ) : null}
+      <SfxLayer list={sfx} />
     </AbsoluteFill>
   );
 };
