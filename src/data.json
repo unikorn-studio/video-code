@@ -75,6 +75,7 @@
       "size": 76,
       "cam": "zoomOut",
       "enter": "wipeDown",
+      "pre": 10,
       "hl": ["BERGUNA!"],
       "captions": ["Dari benang sederhana, jadi pakaian yang kita pakai tiap hari!"],
       "cta": "Follow untuk fakta seru lainnya!"
@@ -110,11 +111,11 @@
     {"file": "sparkle.mp3", "at": 26.2, "len": 1.2, "vol": 0.14, "fout": 0.5},
 
     {"file": "whoosh.mp3", "at": 27.1, "len": 1, "vol": 0.15},
-    {"file": "soft-pop.mp3", "at": 27.55, "len": 0.5, "vol": 0.15},
-    {"file": "soft-pop.mp3", "at": 27.97, "len": 0.5, "vol": 0.15},
+    {"file": "soft-pop.mp3", "at": 27.2, "len": 0.5, "vol": 0.15},
+    {"file": "soft-pop.mp3", "at": 27.63, "len": 0.5, "vol": 0.15},
+    {"file": "soft-pop.mp3", "at": 28.3, "len": 0.5, "vol": 0.15},
     {"file": "soft-pop.mp3", "at": 28.63, "len": 0.5, "vol": 0.15},
-    {"file": "soft-pop.mp3", "at": 28.97, "len": 0.5, "vol": 0.15},
-    {"file": "sparkle.mp3", "at": 30.17, "len": 1.2, "vol": 0.12, "fout": 0.5},
+    {"file": "sparkle.mp3", "at": 29.83, "len": 1.2, "vol": 0.12, "fout": 0.5},
     {"file": "notification.mp3", "at": 32.3, "len": 1.5, "vol": 0.15, "fout": 0.5}
   ]
 }
