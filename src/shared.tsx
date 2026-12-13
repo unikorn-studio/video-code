@@ -28,6 +28,11 @@ export const pop = (f: number, start: number, d = 14) => {
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
 };
 
+export const pulse = (f: number, start: number, d = 16) => {
+  const t = clamp(f, start, start + d);
+  return 1 + 0.18 * Math.sin(t * Math.PI);
+};
+
 export const Spool: React.FC<{
   x: number;
   y: number;
