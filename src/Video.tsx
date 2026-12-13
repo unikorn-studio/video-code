@@ -32,6 +32,7 @@ type SceneData = {
   cam?: string;
   enter?: string;
   labelAt?: number;
+  pre?: number;
 };
 
 const KINDS: Record<string, React.FC<{frame: number}>> = {
@@ -135,8 +136,9 @@ const SceneView: React.FC<{
 }> = ({scene, fps, dur, lead}) => {
   const raw = useCurrentFrame();
   const frame = Math.max(0, raw - lead);
+  const vf = Math.max(0, raw - lead + (scene.pre ?? 0));
   const Comp = KINDS[scene.kind] ?? Scene1;
-  const cam = camFor(scene.cam ?? "zoomIn", Math.min(1, frame / dur));
+  const cam = camFor(scene.cam ?? "zoomIn", Math.min(1, vf / dur));
   return (
     <AbsoluteFill
       style={{
@@ -144,10 +146,10 @@ const SceneView: React.FC<{
         ...enterStyle(scene.enter ?? "", raw, lead),
       }}
     >
-      <BgShapes frame={frame} x={cam.x} y={cam.y} />
+      <BgShapes frame={vf} x={cam.x} y={cam.y} />
       <KineticTitle
         text={scene.text}
-        frame={frame}
+        frame={vf}
         start={scene.labelAt ?? 2}
         size={scene.size ?? 84}
         hl={scene.hl ?? []}
@@ -163,7 +165,7 @@ const SceneView: React.FC<{
           transformOrigin: `${cam.ox}% ${cam.oy}%`,
         }}
       >
-        <Comp frame={frame} />
+        <Comp frame={vf} />
       </div>
       <Captions
         chunks={scene.captions ?? []}
