@@ -8,7 +8,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import data from "./data.json";
-import {C, FONT, pop} from "./shared";
+import {C, FONT, clamp, pop} from "./shared";
 import {
   BgShapes,
   KineticTitle,
@@ -19,6 +19,15 @@ import {
 } from "./Fx";
 import {Scene1, Scene2, Scene3} from "./ScenesA";
 import {Scene4, Scene5, Scene6} from "./ScenesB";
+import {SceneHook, SceneSwiss, SceneBurrs, SceneScope} from "./ScenesC";
+import {
+  SceneHooks,
+  SceneNylon,
+  SceneLock,
+  SceneUses,
+  SceneIdea,
+} from "./ScenesD";
+import {Blobs, V} from "./Parts";
 
 type SceneData = {
   kind: string;
@@ -33,7 +42,11 @@ type SceneData = {
   enter?: string;
   labelAt?: number;
   pre?: number;
+  full?: boolean;
+  blobs?: boolean;
 };
+
+type Cap = {a: number; b: number; t: string};
 
 const KINDS: Record<string, React.FC<{frame: number}>> = {
   intro: Scene1,
@@ -42,6 +55,15 @@ const KINDS: Record<string, React.FC<{frame: number}>> = {
   weave: Scene4,
   finish: Scene5,
   outro: Scene6,
+  hook: SceneHook,
+  swiss: SceneSwiss,
+  burrs: SceneBurrs,
+  scope: SceneScope,
+  hooks: SceneHooks,
+  nylon: SceneNylon,
+  lock: SceneLock,
+  uses: SceneUses,
+  idea: SceneIdea,
 };
 
 const T = 12;
@@ -63,6 +85,7 @@ const box: React.CSSProperties = {
   color: C.dark,
 };
 
+// Subtitle lama (dibagi per adegan, dipakai video-video sebelumnya)
 const Captions: React.FC<{
   chunks: string[];
   frame: number;
@@ -128,17 +151,100 @@ const Captions: React.FC<{
   );
 };
 
+// Subtitle baru: waktu mengikuti file subtitle (detik suara), sorot kata
+// berjalan mengikuti suara. Di akhir tampil ajakan (CTA).
+const TimedCaptions: React.FC<{
+  caps: Cap[];
+  offset: number;
+  cta?: string;
+  ctaAt?: number;
+}> = ({caps, offset, cta, ctaAt}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const now = frame / fps;
+  if (cta && ctaAt !== undefined && now >= ctaAt) {
+    const f = Math.round((now - ctaAt) * fps);
+    const s = pop(f, 0, 10) * (1 + 0.03 * Math.sin(f / 4));
+    return (
+      <div
+        style={{
+          ...box,
+          background: V.orange2,
+          color: "#FFFFFF",
+          transform: `scale(${s})`,
+        }}
+      >
+        {cta}
+      </div>
+    );
+  }
+  const t = now - offset;
+  let idx = -1;
+  for (let i = 0; i < caps.length; i++) {
+    if (t >= caps[i].a - 0.08) idx = i;
+  }
+  if (idx < 0) return null;
+  const c = caps[idx];
+  if (t > c.b + 0.35) return null;
+  const words = c.t.split(" ");
+  const weights = words.map((w) => w.length + 1);
+  const total = weights.reduce((a, b) => a + b, 0);
+  const local = Math.min(
+    0.9999,
+    Math.max(0, (t - c.a) / Math.max(0.1, c.b - c.a))
+  );
+  let acc = 0;
+  let active = words.length - 1;
+  for (let i = 0; i < words.length; i++) {
+    acc += weights[i];
+    if (local < acc / total) {
+      active = i;
+      break;
+    }
+  }
+  const enter = clamp((t - (c.a - 0.08)) * fps, 0, 6);
+  return (
+    <div
+      style={{
+        ...box,
+        opacity: enter,
+        transform: `scale(${0.94 + 0.06 * enter})`,
+      }}
+    >
+      {words.map((w, i) => (
+        <React.Fragment key={i}>
+          <span
+            style={{
+              display: "inline-block",
+              background: i === active ? C.yellow : "transparent",
+              borderRadius: 14,
+              padding: "0 8px",
+              transform: i === active ? "scale(1.08)" : "scale(1)",
+            }}
+          >
+            {w}
+          </span>{" "}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+};
+
 const SceneView: React.FC<{
   scene: SceneData;
   fps: number;
   dur: number;
   lead: number;
-}> = ({scene, fps, dur, lead}) => {
+  timed: boolean;
+}> = ({scene, fps, dur, lead, timed}) => {
   const raw = useCurrentFrame();
   const frame = Math.max(0, raw - lead);
   const vf = Math.max(0, raw - lead + (scene.pre ?? 0));
   const Comp = KINDS[scene.kind] ?? Scene1;
   const cam = camFor(scene.cam ?? "zoomIn", Math.min(1, vf / dur));
+  const area: React.CSSProperties = scene.full
+    ? {left: 0, top: 430, width: 1080, height: 880}
+    : {left: 60, top: 590, width: 880, height: 560};
   return (
     <AbsoluteFill
       style={{
@@ -146,7 +252,11 @@ const SceneView: React.FC<{
         ...enterStyle(scene.enter ?? "", raw, lead),
       }}
     >
-      <BgShapes frame={vf} x={cam.x} y={cam.y} />
+      {scene.blobs ? (
+        <Blobs frame={vf} x={cam.x} y={cam.y} />
+      ) : (
+        <BgShapes frame={vf} x={cam.x} y={cam.y} />
+      )}
       <KineticTitle
         text={scene.text}
         frame={vf}
@@ -157,31 +267,42 @@ const SceneView: React.FC<{
       <div
         style={{
           position: "absolute",
-          left: 60,
-          top: 590,
-          width: 880,
-          height: 560,
+          ...area,
           transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`,
           transformOrigin: `${cam.ox}% ${cam.oy}%`,
         }}
       >
         <Comp frame={vf} />
       </div>
-      <Captions
-        chunks={scene.captions ?? []}
-        frame={frame}
-        dur={dur}
-        fps={fps}
-        cta={scene.cta}
-      />
+      {timed ? null : (
+        <Captions
+          chunks={scene.captions ?? []}
+          frame={frame}
+          dur={dur}
+          fps={fps}
+          cta={scene.cta}
+        />
+      )}
     </AbsoluteFill>
   );
 };
 
 export const Video: React.FC = () => {
   const {fps} = useVideoConfig();
-  const scenes = data.scenes as unknown as SceneData[];
-  const sfx = (data as unknown as {sfx?: SfxData[]}).sfx ?? [];
+  const meta = data as unknown as {
+    scenes: SceneData[];
+    sfx?: SfxData[];
+    captions?: Cap[];
+    voiceStart?: number;
+    cta?: string;
+    ctaAt?: number;
+    musicVolume?: number;
+  };
+  const scenes = meta.scenes;
+  const sfx = meta.sfx ?? [];
+  const caps = meta.captions;
+  const timed = Array.isArray(caps) && caps.length > 0;
+  const voiceStart = meta.voiceStart ?? 0.5;
   let from = 0;
   return (
     <AbsoluteFill style={{backgroundColor: C.cream}}>
@@ -190,19 +311,37 @@ export const Video: React.FC = () => {
         const lead = i > 0 && s.enter ? T : 0;
         const el = (
           <Sequence key={i} from={from - lead} durationInFrames={dur + lead}>
-            <SceneView scene={s} fps={fps} dur={dur} lead={lead} />
+            <SceneView
+              scene={s}
+              fps={fps}
+              dur={dur}
+              lead={lead}
+              timed={timed}
+            />
           </Sequence>
         );
         from += dur;
         return el;
       })}
+      {timed ? (
+        <TimedCaptions
+          caps={caps as Cap[]}
+          offset={voiceStart}
+          cta={meta.cta}
+          ctaAt={meta.ctaAt}
+        />
+      ) : null}
       {data.voiceover ? (
-        <Sequence from={Math.round(fps * 0.5)}>
+        <Sequence from={Math.round(fps * voiceStart)}>
           <Audio src={staticFile(data.voiceover)} />
         </Sequence>
       ) : null}
       {data.music ? (
-        <Audio src={staticFile(data.music)} volume={0.15} loop />
+        <Audio
+          src={staticFile(data.music)}
+          volume={meta.musicVolume ?? 0.15}
+          loop
+        />
       ) : null}
       <SfxLayer list={sfx} />
     </AbsoluteFill>
