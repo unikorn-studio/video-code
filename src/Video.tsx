@@ -230,6 +230,70 @@ const TimedCaptions: React.FC<{
   );
 };
 
+// Judul adegan baru: muncul utuh satu baris (tidak kata per kata), kata
+// penting diberi stabilo kuning yang menyapu
+const BlockTitle: React.FC<{
+  text: string;
+  frame: number;
+  start: number;
+  size: number;
+  hl: string[];
+}> = ({text, frame, start, size, hl}) => {
+  const p = clamp(frame, start, start + 8);
+  const mark = clamp(frame, start + 8, start + 26);
+  const words = text.split(" ");
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 60,
+        top: 260,
+        width: 880,
+        textAlign: "center",
+        fontFamily: FONT,
+        fontWeight: 900,
+        color: C.dark,
+        fontSize: size,
+        lineHeight: 1.15,
+        opacity: p,
+        transform: `translateY(${(1 - p) * 28}px) scale(${0.96 + 0.04 * p})`,
+      }}
+    >
+      {words.map((w, i) => {
+        const on = hl.includes(w);
+        return (
+          <React.Fragment key={i}>
+            <span
+              style={{
+                display: "inline-block",
+                position: "relative",
+                padding: "0 6px",
+                color: on ? V.orange2 : C.dark,
+              }}
+            >
+              {on ? (
+                <span
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    bottom: 4,
+                    height: "34%",
+                    width: `${mark * 100}%`,
+                    background: "rgba(255,201,60,0.55)",
+                    borderRadius: 8,
+                    zIndex: -1,
+                  }}
+                />
+              ) : null}
+              {w}
+            </span>{" "}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+};
+
 const SceneView: React.FC<{
   scene: SceneData;
   fps: number;
@@ -243,7 +307,7 @@ const SceneView: React.FC<{
   const Comp = KINDS[scene.kind] ?? Scene1;
   const cam = camFor(scene.cam ?? "zoomIn", Math.min(1, vf / dur));
   const area: React.CSSProperties = scene.full
-    ? {left: 0, top: 430, width: 1080, height: 880}
+    ? {left: 0, top: 400, width: 1080, height: 880}
     : {left: 60, top: 590, width: 880, height: 560};
   return (
     <AbsoluteFill
@@ -257,13 +321,23 @@ const SceneView: React.FC<{
       ) : (
         <BgShapes frame={vf} x={cam.x} y={cam.y} />
       )}
-      <KineticTitle
-        text={scene.text}
-        frame={vf}
-        start={scene.labelAt ?? 2}
-        size={scene.size ?? 84}
-        hl={scene.hl ?? []}
-      />
+      {scene.full ? (
+        <BlockTitle
+          text={scene.text}
+          frame={vf}
+          start={scene.labelAt ?? 2}
+          size={scene.size ?? 84}
+          hl={scene.hl ?? []}
+        />
+      ) : (
+        <KineticTitle
+          text={scene.text}
+          frame={vf}
+          start={scene.labelAt ?? 2}
+          size={scene.size ?? 84}
+          hl={scene.hl ?? []}
+        />
+      )}
       <div
         style={{
           position: "absolute",
