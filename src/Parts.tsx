@@ -273,6 +273,11 @@ export const VelcroPair: React.FC<{
   topDx?: number;
   botOp?: number;
   topOp?: number;
+  hookLen?: number;
+  hookR?: number;
+  loopDepth?: number;
+  layered?: boolean;
+  stretch?: number;
 }> = ({
   cx,
   cy,
@@ -287,6 +292,11 @@ export const VelcroPair: React.FC<{
   topDx = 0,
   botOp = 1,
   topOp = 1,
+  hookLen = 46,
+  hookR = 11,
+  loopDepth = 40,
+  layered = false,
+  stretch = 0,
 }) => {
   const n = 12;
   const step = w / n;
@@ -298,13 +308,27 @@ export const VelcroPair: React.FC<{
     const kh = clamp(hooks - i, 0, 1);
     if (kh > 0) {
       hookEls.push(
-        <HookJ key={i} x={-w / 2 + step * i + step * 0.3} y={hy} sc={kh} />
+        <HookJ
+          key={i}
+          x={-w / 2 + step * i + step * 0.3}
+          y={hy}
+          sc={kh}
+          len={hookLen}
+          r={hookR}
+        />
       );
     }
     const kl = clamp(loops - i, 0, 1);
     if (kl > 0) {
       const lx = step * i + step * 0.3 + 11;
-      const d = 40 * kl;
+      const c = (step * i + step * 0.3 + 11) * Math.sin((lift * Math.PI) / 180);
+      const ext =
+        stretch > 0
+          ? c < stretch
+            ? c
+            : Math.max(0, (stretch + 16 - c) / 16) * stretch
+          : 0;
+      const d = (loopDepth + ext) * kl;
       loopEls.push(
         <path
           key={i}
@@ -318,6 +342,23 @@ export const VelcroPair: React.FC<{
         />
       );
     }
+  }
+  const topT = `translate(${-w / 2 + shift + topDx} ${-gap / 2}) rotate(${-lift})`;
+  if (layered) {
+    return (
+      <g transform={`translate(${cx} ${cy}) scale(${scale})`}>
+        <g opacity={botOp} transform={`translate(${botDx} 0)`}>
+          <rect x={-w / 2} y={hy} width={w} height={sh} rx={14} fill={V.orange} stroke={V.ink} strokeWidth={5} />
+        </g>
+        <g opacity={topOp} transform={topT}>
+          <rect x={0} y={-sh} width={w} height={sh} rx={14} fill={V.green} stroke={V.ink} strokeWidth={5} />
+          {loopEls}
+        </g>
+        <g opacity={botOp} transform={`translate(${botDx} 0)`}>
+          {hookEls}
+        </g>
+      </g>
+    );
   }
   return (
     <g transform={`translate(${cx} ${cy}) scale(${scale})`}>
