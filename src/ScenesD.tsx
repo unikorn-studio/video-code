@@ -218,13 +218,15 @@ export const SceneNylon: React.FC<P> = ({frame}) => {
 export const SceneLock: React.FC<P> = ({frame}) => {
   const f = frame;
   const close = easeOut(clamp(f, 22, 60));
-  const open = easeOut(clamp(f, 170, 190));
-  const gap = 240 - 234 * close + 54 * open;
-  const lift = 28 * easeOut(clamp(f, 146, 176));
+  const open = easeOut(clamp(f, 190, 208));
+  const gap = 240 - 164 * close + 26 * open;
+  const lift = 24 * easeOut(clamp(f, 150, 196));
   const tugWin = clamp(f, 84, 92) * (1 - clamp(f, 128, 136));
-  const tug = 14 * Math.sin((f - 84) * 0.7) * tugWin;
+  const tug = 12 * Math.sin((f - 84) * 0.7) * tugWin;
   const pulseS = 1 + 0.05 * Math.sin(clamp(f, 58, 74) * Math.PI);
   const sparkT = clamp(f, 58, 76);
+  const peelA = clamp(f, 146, 156) * (1 - clamp(f, 194, 208));
+  const nudge = 8 * Math.sin(f * 0.3);
   return (
     <svg width={1080} height={880} viewBox="0 0 1080 880">
       <VelcroPair
@@ -234,6 +236,11 @@ export const SceneLock: React.FC<P> = ({frame}) => {
         lift={lift}
         shift={tug}
         scale={pop(f, 0, 14) * pulseS}
+        hookLen={50}
+        hookR={12}
+        loopDepth={28}
+        stretch={30}
+        layered
       />
       {sparkT > 0 && sparkT < 1
         ? Array.from({length: 10}, (_, i) => {
@@ -256,7 +263,15 @@ export const SceneLock: React.FC<P> = ({frame}) => {
         : null}
       <g opacity={tugWin}>
         <path
-          d="M 300 365 L 780 365 M 326 345 L 300 365 L 326 385 M 754 345 L 780 365 L 754 385"
+          d="M 330 325 L 700 325 M 668 301 L 700 325 L 668 349"
+          stroke={V.ink}
+          strokeWidth={10}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 750 615 L 380 615 M 412 591 L 380 615 L 412 639"
           stroke={V.ink}
           strokeWidth={10}
           fill="none"
@@ -264,8 +279,18 @@ export const SceneLock: React.FC<P> = ({frame}) => {
           strokeLinejoin="round"
         />
       </g>
-      <Chip x={540} y={650} text="Mengunci rapat" frame={f} start={62} end={140} size={50} bg={V.green2} />
-      <Chip x={540} y={650} text="Terbuka lagi" frame={f} start={150} size={50} bg={V.orange2} />
+      <g opacity={peelA} transform={`translate(${nudge * 0.4} ${-nudge})`}>
+        <path
+          d="M 850 440 C 925 390 935 270 880 190 M 915.8 206.5 L 880 190 L 883 229.3"
+          stroke={V.ink}
+          strokeWidth={10}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+      <Chip x={540} y={715} text="Mengunci rapat" frame={f} start={62} end={140} size={50} bg={V.green2} />
+      <Chip x={540} y={715} text="Terbuka lagi" frame={f} start={150} size={50} bg={V.orange2} />
     </svg>
   );
 };
