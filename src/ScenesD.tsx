@@ -138,7 +138,7 @@ export const SceneHooks: React.FC<P> = ({frame}) => {
 
       <Chip x={540} y={170} text="Ujung berkait" frame={f} start={64} end={124} size={44} bg={V.orange2} />
       <Chip x={770} y={705} text="Serat kain" frame={f} start={128} size={40} bg={V.green2} />
-      <Chip x={300} y={805} text="Bulu" frame={f} start={160} size={40} bg={V.orange2} />
+      <Chip x={300} y={790} text="Bulu" frame={f} start={160} size={40} bg={V.orange2} />
     </svg>
   );
 };
@@ -157,14 +157,14 @@ export const SceneNylon: React.FC<P> = ({frame}) => {
     <svg width={1080} height={880} viewBox="0 0 1080 880">
       <Burr
         x={190}
-        y={250}
+        y={220}
         r={64}
         spikes={16}
         rot={Math.sin(f / 8) * 6}
         sc={pop(f, 6, 14)}
       />
       <path
-        d="M 280 240 C 350 150 430 150 500 232"
+        d="M 280 210 C 350 120 430 120 500 202"
         stroke={V.ink}
         strokeWidth={9}
         fill="none"
@@ -175,7 +175,7 @@ export const SceneNylon: React.FC<P> = ({frame}) => {
       />
       {arrow > 0.9 ? (
         <path
-          d="M 474 214 L 506 240 L 466 252"
+          d="M 474 184 L 506 210 L 466 222"
           stroke={V.ink}
           strokeWidth={9}
           fill="none"
@@ -185,7 +185,7 @@ export const SceneNylon: React.FC<P> = ({frame}) => {
       ) : null}
       <Spool
         x={700}
-        y={250}
+        y={220}
         color={V.green}
         frame={f}
         id="nylon"
@@ -194,7 +194,7 @@ export const SceneNylon: React.FC<P> = ({frame}) => {
 
       <VelcroPair
         cx={540}
-        cy={610}
+        cy={550}
         gap={190}
         hooks={hooks}
         loops={loops}
@@ -204,10 +204,10 @@ export const SceneNylon: React.FC<P> = ({frame}) => {
         topOp={clamp(f, 136, 142)}
       />
 
-      <Chip x={440} y={120} text="Meniru" frame={f} start={24} end={100} size={44} />
-      <Chip x={700} y={140} text="Nilon" frame={f} start={64} end={130} size={44} bg={V.green2} />
-      <Chip x={300} y={825} text="Sisi kait" frame={f} start={108} size={44} bg={V.orange2} />
-      <Chip x={720} y={385} text="Sisi simpul" frame={f} start={150} size={44} bg={V.green2} />
+      <Chip x={440} y={90} text="Meniru" frame={f} start={24} end={100} size={44} />
+      <Chip x={700} y={110} text="Nilon" frame={f} start={64} end={130} size={44} bg={V.green2} />
+      <Chip x={300} y={765} text="Sisi kait" frame={f} start={108} size={44} bg={V.orange2} />
+      <Chip x={720} y={345} text="Sisi simpul" frame={f} start={150} size={44} bg={V.green2} />
     </svg>
   );
 };
@@ -276,45 +276,108 @@ export const SceneLock: React.FC<P> = ({frame}) => {
 export const SceneUses: React.FC<P> = ({frame}) => {
   const f = frame;
   const items = [
-    {x: 300, y: 270, name: "Sepatu", st: 38, Icon: Shoe, big: 1},
-    {x: 780, y: 270, name: "Jaket", st: 58, Icon: Jacket, big: 1},
-    {x: 300, y: 640, name: "Tas", st: 76, Icon: Bag, big: 1},
-    {x: 780, y: 640, name: "Astronaut", st: 124, Icon: Astro, big: 1.12},
+    {x: 300, y: 235, name: "Sepatu", st: 38, Icon: Shoe, big: 1.12, col: V.orange},
+    {x: 780, y: 235, name: "Jaket", st: 58, Icon: Jacket, big: 1.12, col: V.green},
+    {x: 300, y: 600, name: "Tas", st: 76, Icon: Bag, big: 1.12, col: V.orange},
+    {x: 780, y: 600, name: "Astronaut", st: 124, Icon: Astro, big: 1.22, col: V.yellow},
   ];
+  const glow = clamp(f, 124, 140) * (0.6 + 0.4 * Math.sin(f / 5));
   const ring = clamp(f, 124, 150);
   return (
     <svg width={1080} height={880} viewBox="0 0 1080 880">
+      <defs>
+        <radialGradient id="us-glow">
+          <stop offset="0" stopColor={V.yellow} stopOpacity={0.7} />
+          <stop offset="1" stopColor={V.yellow} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      {f >= 124 ? (
+        <circle cx={780} cy={600} r={240} fill="url(#us-glow)" opacity={glow} />
+      ) : null}
       {items.map((it, i) => {
         const s = pop(f, it.st, 16);
         const bob = Math.sin((f + i * 12) / 8) * 7;
+        const wob = Math.sin((f + i * 9) / 10) * 3;
+        const burst = clamp(f, it.st, it.st + 22);
+        const sweep = clamp(f, it.st + 10, it.st + 34);
+        const sp = clamp(f, it.st + 6, it.st + 22);
         return (
           <g key={i}>
             <g transform={grow(it.x, it.y, s)}>
-              <circle cx={it.x} cy={it.y} r={132} fill="#FFFFFF" fillOpacity={0.8} stroke={V.leaf} strokeWidth={10} />
-              <g transform={`translate(${it.x} ${it.y + bob}) scale(${it.big})`}>
+              <clipPath id={`us-clip-${i}`}>
+                <circle cx={it.x} cy={it.y} r={140} />
+              </clipPath>
+              <circle cx={it.x} cy={it.y} r={140} fill="#FFFFFF" fillOpacity={0.85} stroke={V.leaf} strokeWidth={10} />
+              <g transform={`translate(${it.x} ${it.y + bob}) rotate(${wob}) scale(${it.big})`}>
                 <it.Icon />
               </g>
+              <g clipPath={`url(#us-clip-${i})`}>
+                <g transform={`translate(${it.x} ${it.y}) skewX(-18)`}>
+                  <rect
+                    x={-213 + 380 * sweep}
+                    y={-170}
+                    width={46}
+                    height={340}
+                    fill="#FFFFFF"
+                    opacity={sweep > 0 && sweep < 1 ? 0.7 : 0}
+                  />
+                </g>
+              </g>
             </g>
-            <Chip x={it.x} y={it.y + 168} text={it.name} frame={f} start={it.st + 4} size={40} bg={i % 2 === 0 ? V.green2 : V.orange2} />
+            {burst > 0 && burst < 1 ? (
+              <circle
+                cx={it.x}
+                cy={it.y}
+                r={140 + 110 * burst}
+                fill="none"
+                stroke={it.col}
+                strokeWidth={12 * (1 - burst)}
+                opacity={1 - burst}
+              />
+            ) : null}
+            {sp > 0 && sp < 1
+              ? [
+                  [-150, -120],
+                  [158, -104],
+                  [128, 132],
+                ].map((o, k) => (
+                  <Star
+                    key={k}
+                    x={it.x + o[0]}
+                    y={it.y + o[1]}
+                    s={0.65 * Math.sin(sp * Math.PI)}
+                    rot={f * 3 + k * 40}
+                  />
+                ))
+              : null}
+            <Chip
+              x={it.x}
+              y={it.y + 176}
+              text={it.name}
+              frame={f}
+              start={it.st + 4}
+              size={40}
+              bg={i % 2 === 0 ? V.green2 : V.orange2}
+            />
           </g>
         );
       })}
       {ring > 0 && ring < 1 ? (
         <circle
           cx={780}
-          cy={640}
-          r={132 + 150 * ring}
+          cy={600}
+          r={140 + 170 * ring}
           fill="none"
           stroke={V.yellow}
-          strokeWidth={12 * (1 - ring)}
+          strokeWidth={14 * (1 - ring)}
           opacity={1 - ring}
         />
       ) : null}
       {f > 130
         ? [
-            {x: 650, y: 500},
-            {x: 920, y: 520},
-            {x: 930, y: 760},
+            {x: 640, y: 440},
+            {x: 912, y: 455},
+            {x: 916, y: 725},
           ].map((p, i) => (
             <Star key={i} x={p.x} y={p.y} s={pop(f, 130 + i * 6)} rot={f * 3} />
           ))
@@ -337,9 +400,40 @@ export const SceneIdea: React.FC<P> = ({frame}) => {
   const icons = [Shoe, Jacket, Bag, Astro];
   const cf = clamp(f, 165, 215);
   const colors = [V.orange, V.green, V.yellow, V.leaf, V.orange2];
-  const bulbPulse = 1 + 0.03 * Math.sin(f / 5) * clamp(f, 90, 100);
+  const bulbPulse =
+    1 +
+    0.03 * Math.sin(f / 5) * clamp(f, 90, 100) +
+    0.06 * Math.sin(clamp(f, 165, 185) * Math.PI);
+  const spin = f * 0.035 + Math.max(0, f - 130) * 0.02;
+  const glow = clamp(f, 62, 90) * (0.55 + 0.25 * Math.sin(f / 6));
+  const rings = [
+    {t: clamp(f, 60, 92), c: V.orange},
+    {t: clamp(f, 118, 152), c: V.green},
+    {t: clamp(f, 165, 205), c: V.orange2},
+  ];
   return (
     <svg width={1080} height={880} viewBox="0 0 1080 880">
+      <defs>
+        <radialGradient id="id-glow">
+          <stop offset="0" stopColor={V.yellow} stopOpacity={0.75} />
+          <stop offset="1" stopColor={V.yellow} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <circle cx={540} cy={410} r={340} fill="url(#id-glow)" opacity={glow} />
+      {rings.map((r, i) =>
+        r.t > 0 && r.t < 1 ? (
+          <circle
+            key={i}
+            cx={540}
+            cy={410}
+            r={180 + 260 * r.t}
+            fill="none"
+            stroke={r.c}
+            strokeWidth={14 * (1 - r.t)}
+            opacity={1 - r.t}
+          />
+        ) : null
+      )}
       <g opacity={rayOp}>
         {Array.from({length: 14}, (_, i) => (
           <line
@@ -347,7 +441,7 @@ export const SceneIdea: React.FC<P> = ({frame}) => {
             x1={540}
             y1={410 - 215}
             x2={540}
-            y2={410 - 275}
+            y2={410 - (i % 2 === 0 ? 285 : 258)}
             stroke={V.orange}
             strokeWidth={14}
             strokeLinecap="round"
@@ -381,7 +475,7 @@ export const SceneIdea: React.FC<P> = ({frame}) => {
 
       {[0, 1, 2, 3].map((k) => {
         const Icon = icons[k];
-        const a = f * 0.035 + (k * Math.PI) / 2;
+        const a = spin + (k * Math.PI) / 2;
         return (
           <g
             key={k}
