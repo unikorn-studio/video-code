@@ -28,7 +28,12 @@ import {
   SceneIdea,
 } from "./ScenesD";
 import {SceneDine, SceneWhere, SceneDome} from "./ScenesE";
-import {SceneBuild, SceneAging, SceneView, SceneFollow} from "./ScenesF";
+import {
+  SceneBuild,
+  SceneAging,
+  SceneView as SceneWindow,
+  SceneFollow,
+} from "./ScenesF";
 import {Blobs, V} from "./Parts";
 
 type SceneData = {
@@ -71,7 +76,7 @@ const KINDS: Record<string, React.FC<{frame: number}>> = {
   dome: SceneDome,
   build: SceneBuild,
   aging: SceneAging,
-  view: SceneView,
+  view: SceneWindow,
   follow: SceneFollow,
 };
 
@@ -303,7 +308,7 @@ const BlockTitle: React.FC<{
   );
 };
 
-const SceneView: React.FC<{
+const SceneFrame: React.FC<{
   scene: SceneData;
   fps: number;
   dur: number;
@@ -396,7 +401,7 @@ export const Video: React.FC = () => {
         const lead = i > 0 && s.enter ? T : 0;
         const el = (
           <Sequence key={i} from={from - lead} durationInFrames={dur + lead}>
-            <SceneView
+            <SceneFrame
               scene={s}
               fps={fps}
               dur={dur}
