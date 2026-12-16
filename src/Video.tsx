@@ -199,7 +199,10 @@ const TimedCaptions: React.FC<{
   }
   if (idx < 0) return null;
   const c = caps[idx];
-  if (t > c.b + 0.35) return null;
+  // bertahan sedikit setelah kata terakhir, lalu memudar halus
+  const fadeEnd = c.b + 0.7;
+  if (t > fadeEnd) return null;
+  const out = clamp(t, fadeEnd - 0.2, fadeEnd, 1, 0);
   const words = c.t.split(" ");
   const weights = words.map((w) => w.length + 1);
   const total = weights.reduce((a, b) => a + b, 0);
@@ -221,7 +224,7 @@ const TimedCaptions: React.FC<{
     <div
       style={{
         ...box,
-        opacity: enter,
+        opacity: enter * out,
         transform: `scale(${0.94 + 0.06 * enter})`,
       }}
     >
@@ -245,7 +248,8 @@ const TimedCaptions: React.FC<{
 };
 
 // Judul adegan baru: muncul utuh satu baris (tidak kata per kata), kata
-// penting diberi stabilo kuning yang menyapu
+// penting diberi stabilo kuning yang menyapu. Ukuran huruf otomatis
+// mengecil bila judul terlalu panjang agar tidak turun ke baris kedua.
 const BlockTitle: React.FC<{
   text: string;
   frame: number;
@@ -256,6 +260,7 @@ const BlockTitle: React.FC<{
   const p = clamp(frame, start, start + 8);
   const mark = clamp(frame, start + 8, start + 26);
   const words = text.split(" ");
+  const fit = Math.min(size, Math.floor(860 / (text.length * 0.66)));
   return (
     <div
       style={{
@@ -267,7 +272,7 @@ const BlockTitle: React.FC<{
         fontFamily: FONT,
         fontWeight: 900,
         color: C.dark,
-        fontSize: size,
+        fontSize: fit,
         lineHeight: 1.15,
         opacity: p,
         transform: `translateY(${(1 - p) * 28}px) scale(${0.96 + 0.04 * p})`,
