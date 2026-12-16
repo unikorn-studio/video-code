@@ -27,6 +27,8 @@ import {
   SceneUses,
   SceneIdea,
 } from "./ScenesD";
+import {SceneDine, SceneWhere, SceneDome} from "./ScenesE";
+import {SceneBuild, SceneAging, SceneView, SceneFollow} from "./ScenesF";
 import {Blobs, V} from "./Parts";
 
 type SceneData = {
@@ -64,6 +66,13 @@ const KINDS: Record<string, React.FC<{frame: number}>> = {
   lock: SceneLock,
   uses: SceneUses,
   idea: SceneIdea,
+  dine: SceneDine,
+  where: SceneWhere,
+  dome: SceneDome,
+  build: SceneBuild,
+  aging: SceneAging,
+  view: SceneView,
+  follow: SceneFollow,
 };
 
 const T = 12;
@@ -371,6 +380,8 @@ export const Video: React.FC = () => {
     cta?: string;
     ctaAt?: number;
     musicVolume?: number;
+    ambient?: string;
+    ambientVolume?: number;
   };
   const scenes = meta.scenes;
   const sfx = meta.sfx ?? [];
@@ -414,6 +425,13 @@ export const Video: React.FC = () => {
         <Audio
           src={staticFile(data.music)}
           volume={meta.musicVolume ?? 0.15}
+          loop
+        />
+      ) : null}
+      {meta.ambient ? (
+        <Audio
+          src={staticFile(meta.ambient)}
+          volume={meta.ambientVolume ?? 0.1}
           loop
         />
       ) : null}
