@@ -28,8 +28,6 @@ export const SceneBuild: React.FC<P> = ({frame}) => {
   const tubeP = clamp(f, 28, 66);
   const hP = clamp(f, 52, 84);
   const vP = clamp(f, 90, 108);
-  const c9 = easeOut(clamp(f, 54, 90));
-  const c5 = easeOut(clamp(f, 94, 116));
   const tubeD =
     "M 320 270 L 640 270 A 150 150 0 0 1 640 570 L 320 570 A 150 150 0 0 1 320 270 Z";
 
@@ -81,13 +79,12 @@ export const SceneBuild: React.FC<P> = ({frame}) => {
         <path d="M 194 622 L 170 640 L 194 658 M 766 622 L 790 640 L 766 658" stroke={O.yellow} strokeWidth={8} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={clamp(f, 80, 86)} />
         <path d="M 835 270 L 835 570" stroke={O.yellow} strokeWidth={8} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - vP} />
         <path d="M 817 294 L 835 270 L 853 294 M 817 546 L 835 570 L 853 546" stroke={O.yellow} strokeWidth={8} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={clamp(f, 104, 110)} />
-        <Chip x={480} y={715} text={`${Math.round(9 * c9)} m`} frame={f} start={54} size={56} bg={O.orange2} />
-        <Chip x={925} y={420} text={`${Math.round(5 * c5)} m`} frame={f} start={92} size={46} bg={O.orange2} />
+        <Chip x={480} y={715} text="9 m" frame={f} start={54} size={56} bg={O.orange2} />
+        <Chip x={925} y={420} text="5 m" frame={f} start={92} size={46} bg={O.orange2} />
 
         {/* ===== AREA 2: perakitan di darat ===== */}
         <g clipPath="url(#bd-z2)">
           <rect x={ox + 60} y={30} width={960} height={820} fill="#DDF3F8" />
-          <g transform={`translate(${cloudX - ox - 160 + ox - 0} 0)`} />
           <g opacity={0.9}>
             <ellipse cx={cloudX} cy={110} rx={70} ry={28} fill="#FFFFFF" />
             <ellipse cx={cloudX + 40} cy={96} rx={50} ry={26} fill="#FFFFFF" />
@@ -439,8 +436,8 @@ export const SceneView: React.FC<P> = ({frame}) => {
       </g>
       <rect x={60} y={30} width={960} height={820} rx={44} fill="none" stroke={O.ink} strokeWidth={8} />
 
-      <Chip x={540} y={90} text="Unik banget!" frame={f} start={14} end={74} size={54} bg={O.orange2} />
-      <Chip x={540} y={90} text="Bening!" frame={f} start={96} size={56} bg={O.deep} />
+      <Chip x={540} y={120} text="Unik banget!" frame={f} start={14} end={74} size={54} bg={O.orange2} />
+      <Chip x={540} y={120} text="Bening!" frame={f} start={96} size={56} bg={O.deep} />
     </svg>
   );
 };
@@ -490,7 +487,7 @@ export const SceneFollow: React.FC<P> = ({frame}) => {
   const hE = easeOut(clamp(f, 100, 120));
   const handX = 900 - 190 * hE;
   const handY = 820 - 130 * hE + 14 * tap;
-  const handOp = 1 - clamp(f, 160, 172);
+  const handOp = clamp(f, 98, 104) * (1 - clamp(f, 160, 172));
   const pillS = pop(f, 88, 14) * (1 - 0.08 * tap);
   const burst = clamp(f, 126, 148);
   const bellOn = clamp(f, 140, 146);
@@ -538,10 +535,12 @@ export const SceneFollow: React.FC<P> = ({frame}) => {
       </g>
 
       {/* tangan menekan */}
-      <g opacity={handOp} transform={`translate(${handX} ${handY}) rotate(-20)`}>
-        <rect x={-16} y={-10} width={32} height={90} rx={16} fill={V.skin} stroke={O.ink} strokeWidth={5} />
-        <rect x={-40} y={70} width={80} height={70} rx={24} fill={V.skin} stroke={O.ink} strokeWidth={5} />
-      </g>
+      {handOp > 0.01 ? (
+        <g opacity={handOp} transform={`translate(${handX} ${handY}) rotate(-20)`}>
+          <rect x={-16} y={-10} width={32} height={90} rx={16} fill={V.skin} stroke={O.ink} strokeWidth={5} />
+          <rect x={-40} y={70} width={80} height={70} rx={24} fill={V.skin} stroke={O.ink} strokeWidth={5} />
+        </g>
+      ) : null}
 
       {/* lonceng notifikasi */}
       {f >= 140 ? (
